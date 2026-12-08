@@ -37,6 +37,7 @@ const std::string MAIN_FOLDER = "C:/Users/Tunnel Noise/Desktop/STM/";
 const std::string SETTINGS_FOLDER = "Settings/";
 const std::string LAST_VANC_FILE_NAME = SETTINGS_FOLDER + "LAST_VANC.txt";
 const std::string SESSION_FILE_NAME = SETTINGS_FOLDER + "SESSION_DATA.txt";
+const std::string VAC_PROCESSING = MAIN_FOLDER + SETTINGS_FOLDER + "VAC_PROCESSING.txt";
 const std::string VANC_LIST_NAME = "\\vac_list.txt";
 const std::string PARAM_FILE_NAME= "VAC_PROCESSING.txt";
 
@@ -66,7 +67,7 @@ inline string ReadSessionDirectory()
     return ans;
 }
 
-/// Добавляет имя обработанного файла в список сессии
+/// Добавляет имя обработанного файла в список сессии 
 inline void AddFileToSession(string filename, string path = VANC_LIST_NAME )
 {
     string session_folder = ReadSessionDirectory();
@@ -562,23 +563,58 @@ int main()
     SetPriorityClass(GetCurrentProcess(), REALTIME_PRIORITY_CLASS);
     SetThreadPriority(GetCurrentProcess(), THREAD_PRIORITY_TIME_CRITICAL);
     std::cout << GetPriorityClass(GetCurrentProcess()) << endl;
-    std::cout << "!!!Чтобы выбрать дефолтные значения вводите 0!!!!" << endl;
     
+    int cnt = 4000000;  // Размер буфера для чтения из файла (макс. 4М отсчетов)
+
+    // === чтение параметров с файла VAC_PROCESSING ===
+    cout << endl;
+    ifstream file(VAC_PROCESSING);
+    string path;
+    getline(file, path);
+    cout << "Путь: " << path << endl;
+    int start;
+    file >> start;
+    cout << "Первая кривая: " << start << endl;
+    int stop;
+    file >> stop;
+    cout << "Последняя кривая: " << stop << endl;
+    int phase_shift_cur;
+    file >> phase_shift_cur;
+    cout << "Сдвиг фазы V: " << phase_shift_cur << endl;
+    int phase_shift_n;
+    file >> phase_shift_n;
+    cout << "Сдвиг фазы N: " << phase_shift_n << endl;
+    int p_num;
+    file >> p_num;
+    cout << "Кол-во точек: " << p_num << endl;
+    float crit_dev;
+    file >> crit_dev;
+    cout << "Отбарковка: " << crit_dev << endl;
+    float freq;
+    file >> freq;
+    cout << "Частота Hz: " << freq << endl;
+    cout << endl;
+
+
     // === ПАРАМЕТРЫ ПО УМОЛЧАНИЮ ===
+    /*
     int start = 5;              // Номер первой VANC для обработки
     int stop =  400;            // Номер последней VANC для обработки
-    int phase_shift_cur = 11;   // Фазовый сдвиг канала тока 
-    int phase_shift_n = 7;      // Фазовый сдвиг канала шума 
-    int p_num =  200;           // Разрешение выходной VANC (количество точек)
+    int phase_shift_cur = 13;   // Фазовый сдвиг канала тока 
+    int phase_shift_n = 8;      // Фазовый сдвиг канала шума 
+    int p_num =  100;           // Разрешение выходной VANC (количество точек)
     float crit_dev = 0.008f;     // Критерий отклонения VANC (порог качества)
     float freq = 111.111f;      // Частота развертки напряжений (Гц) - определяет период
     string path = ReadLastVANCDiretory();
     std::cout << path << endl;
     float input_ = 0;
 
-    int cnt = 4000000;  // Размер буфера для чтения из файла (макс. 4М отсчетов)
-    
+    */
     // === ИНТЕРАКТИВНЫЙ ВВОД ПАРАМЕТРОВ ===
+    /*
+    * 
+    std::cout << "!!!Чтобы выбрать дефолтные значения вводите 0!!!!" << endl;
+
     std::cout << "Использовать путь к папке по умолчанию? (да = 1, нет = 0)" << endl;
 
     cin >> input_;
@@ -623,6 +659,7 @@ int main()
         cin >> input_;
         if (input_ != 0)  freq = input_;
     }
+    */
 
     // Вычисляем период в отсчетах из частоты (333333 это базовая частота дискретизации)
     int period = static_cast<int>(333333.0f/freq);
